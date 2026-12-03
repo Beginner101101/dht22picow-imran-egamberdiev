@@ -58,7 +58,12 @@ client = MQTTClient(
     keepalive = 60
 )
 
+
+#Assigns sub_cb to be used when a message arrives.
 client.set_callback(sub_cb)
+
+
+#Connects the client to the MQTT server.
 client.connect()
 
 
@@ -68,7 +73,7 @@ client.subscribe(b"HAMK/Fo/DHT22/2606591/temperature")
 client.subscribe(b"HAMK/Fo/DHT22/2606591/humidity")
 
 
-#While loop that does not end.
+#While loop that uses the sensor to repeatedly scan and send the data if requested.
 
 while True:
     #Monitors the temperature and humidity.
@@ -106,16 +111,13 @@ while True:
     </html>
     """
 
+
     conn.send("HTTP/1.1 200 OK\r\n")
     conn.send("Content-Type: text/html\r\n\r\n")
     conn.send(html)
 
+
     conn.close()
-
-
-    #Waits for the message to arrive.
-
-    client.wait_msg()
 
 
     #Button function that sends MQTT messages.
@@ -146,8 +148,15 @@ while True:
         #Turns the LED of the Pico W on and off briefly.
 
         led.on()
-        time.sleep(1)
+        time.sleep(2)
         led.off()
-        time.sleep(1)
+        time.sleep(2)
     else:
         print("Nothing was sent to the MQTT topics. An error occurred.")
+        print("")
+        print("")
+
+
+    #Waits for the messages from the topics.
+        
+    client.wait_msg()
